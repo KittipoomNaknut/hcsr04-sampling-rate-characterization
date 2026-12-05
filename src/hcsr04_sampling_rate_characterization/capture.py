@@ -31,7 +31,7 @@ def wait_ready(ser: serial.Serial, timeout_s: float = 10) -> None:
     raise TimeoutError(f"ไม่ได้รับ READY จากบอร์ดภายใน {timeout_s} วินาที ลองกดปุ่ม EN แล้วรันใหม่")
 
 
-def run_interval(ser: serial.Serial, interval_ms: float, n: int) -> tuple[list[dict], float, float]:
+def run_interval(ser: serial.Serial, interval_ms: float, n: int, label: str = "") -> tuple[list[dict], float, float]:
     ser.write(f"RUN {round(interval_ms * 1000)} {n}\n".encode())
 
     temp_c = rh = float("nan")
@@ -47,11 +47,18 @@ def run_interval(ser: serial.Serial, interval_ms: float, n: int) -> tuple[list[d
             temp_c, rh = float(parts[1]), float(parts[2])
         elif parts[0] == "S" and len(parts) == 4:
             rows.append({"interval_ms": interval_ms, "i": int(parts[1]), "t_us": int(parts[2]), "echo_us": int(parts[3])})
+            if len(rows) % 25 == 0:
+                print(f"\r{label}{progress_bar(len(rows), n)}", end="", flush=True)
         elif line == "DONE":
             return rows, temp_c, rh
         elif line == "ERR":
             raise RuntimeError("บอร์ดไม่รู้จักคำสั่ง ตรวจว่าอัปโหลด firmware/rate_sweep แล้ว")
     raise TimeoutError(f"ช่วงห่าง {interval_ms} ms ไม่จบภายในเวลาที่คาดไว้")
+
+
+def progress_bar(done: int, total: int, width: int = 30) -> str:
+    filled = width * done // total
+    return f"[{'#' * filled}{'.' * (width - filled)}] {done}/{total}"
 
 
 def main() -> None:
@@ -68,21 +75,46 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     out_file = args.out / f"sweep_{args.distance_cm:g}cm_{datetime.now():%Y%m%d_%H%M%S}.csv"
 
-    with serial.Serial(args.port, args.baud, timeout=1) as ser, out_file.open("w", newline="") as f:
-        wait_ready(ser)
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
-        writer.writeheader()
-        for interval_ms in intervals:
-            rows, temp_c, rh = run_interval(ser, interval_ms, args.n)
-            for row in rows:
-                writer.writerow({**row, "distance_cm": args.distance_cm, "temp_c": temp_c, "rh": rh})
-            f.flush()  # ถ้ารอบหลังพัง ข้อมูลรอบก่อนยังอยู่
-            missing = args.n - len(rows)
-            note = f" (หาย {missing} บรรทัด)" if missing else ""
-            print(f"{interval_ms:>6g} ms: {len(rows)} ครั้ง, T={temp_c:.1f}°C RH={rh:.0f}%{note}")
+    est_s = sum(args.n * i / 1000 for i in intervals)
+    print(f"พอร์ต {args.port} @ {args.baud}  ระยะจริง {args.distance_cm:g} cm")
+    print(f"วัด {len(intervals)} ช่วงห่าง ช่วงละ {args.n} ครั้ง ใช้เวลาอย่างน้อย {est_s / 60:.1f} นาที ห้ามขยับเซนเซอร์และเป้า")
+    print("กำลังรีเซ็ตบอร์ดและรอ READY ...", end="", flush=True)
 
-    print(f"บันทึกแล้ว: {out_file}")
+    rows_written = 0
+    try:
+        with serial.Serial(args.port, args.baud, timeout=1) as ser, out_file.open("w", newline="") as f:
+            wait_ready(ser)
+            print(" พร้อม")
+            writer = csv.DictWriter(f, fieldnames=FIELDS)
+            writer.writeheader()
+            for k, interval_ms in enumerate(intervals, 1):
+                label = f"[{k}/{len(intervals)}] {interval_ms:>5g} ms "
+                print(f"{label}{progress_bar(0, args.n)}", end="", flush=True)
+                started = time.monotonic()
+                rows, temp_c, rh = run_interval(ser, interval_ms, args.n, label)
+                for row in rows:
+                    writer.writerow({**row, "distance_cm": args.distance_cm, "temp_c": temp_c, "rh": rh})
+                f.flush()  # ถ้ารอบหลังพัง ข้อมูลรอบก่อนยังอยู่
+                rows_written += len(rows)
+                timeouts = sum(r["echo_us"] == 0 for r in rows)
+                missing = args.n - len(rows)
+                note = f", หาย {missing} บรรทัด" if missing else ""
+                if temp_c != temp_c:  # NaN
+                    note += " (อ่าน DHT22 ไม่ได้ ใช้ 343 m/s)"
+                print(
+                    f"\r{label}{len(rows)} ครั้ง, timeout {timeouts}, {time.monotonic() - started:.0f} วิ, "
+                    f"T={temp_c:.1f}°C RH={rh:.0f}%{note}" + " " * 10
+                )
+    except KeyboardInterrupt:
+        print("\nหยุดกลางคัน")
+    finally:
+        if rows_written == 0:
+            out_file.unlink(missing_ok=True)  # ไม่เก็บไฟล์ที่มีแต่หัวตาราง
 
+    if rows_written:
+        print(f"บันทึกแล้ว: {out_file} ({rows_written} แถว)")
+    else:
+        print("ไม่มีข้อมูล ไม่ได้บันทึกไฟล์")
 
 if __name__ == "__main__":
     main()
