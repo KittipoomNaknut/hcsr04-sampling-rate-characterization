@@ -17,7 +17,13 @@ def read_line(ser: serial.Serial) -> str:
 
 
 def wait_ready(ser: serial.Serial, timeout_s: float = 10) -> None:
-    # เปิดพอร์ตแล้ว ESP32 จะรีเซ็ตตัวเอง ต้องรอจนพิมพ์ READY
+    # เปิดพอร์ตแล้วบอร์ดไม่ได้รีเซ็ตเองเสมอไป จึงสั่ง RTS ดึงขา EN ลงเพื่อรีเซ็ต (วิธีเดียวกับ esptool)
+    # แล้วรอให้ firmware พิมพ์ READY ขยะช่วงบูตที่ 115200 จะถูกข้ามไปเอง
+    ser.dtr = False
+    ser.rts = True
+    time.sleep(0.1)
+    ser.rts = False
+    ser.reset_input_buffer()
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         if read_line(ser) == "READY":
