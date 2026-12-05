@@ -51,6 +51,18 @@ uv run hcsr04-capture --distance-cm 80
 uv run hcsr04-analyze data/raw/*.csv
 ```
 
+ทดลองหลายเงื่อนไขพร้อมกัน สุ่มลำดับ และทำซ้ำ:
+
+```bash
+uv run hcsr04-capture --distance-cm 16.5 \
+  --intervals 5,6,7,8,9,10 --gaps 0,1,2,3,4,5,6 \
+  --timeouts-us 3000,30000 --repeats 3 --shuffle
+```
+
+- `--intervals` โหมด fixed: เริ่ม ping ทุก x ms นับจากต้น ping ก่อนหน้า
+- `--gaps` โหมด gap: เริ่ม ping ใหม่หลัง ping ก่อนหน้าจบไปแล้ว x ms
+- `--timeouts-us` เวลาที่รอเสียงสะท้อนสูงสุด ต้องมากกว่าเวลาไปกลับของระยะไกลสุดที่จะวัด
+
 ตัวเลือกอื่นดูได้จาก `--help`
 
 ## ผลการทดลอง
