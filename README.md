@@ -66,7 +66,7 @@ datasheet ของ HC-SR04 แนะนำให้เว้นช่วงร�
 | [docs/report.md](docs/report.md) | รายงานฉบับสั้น ทำอะไร ปรับอะไร ได้ผลอย่างไร |
 | [docs/plan.md](docs/plan.md) | แผนการทดลองทั้งสองรอบ |
 | [notebooks/01_baseline_16cm.ipynb](notebooks/01_baseline_16cm.ipynb) | รอบที่ 1: ไล่ช่วงห่างจาก 100 ถึง 5 ms |
-| [notebooks/02_overclock_16cm.ipynb](notebooks/02_overclock_16cm.ipynb) | รอบที่ 2: หาเพดานความเร็ว เวลาภายในโมดูล และสาเหตุที่ค่ากระโดด |
+| [notebooks/02_max_rate_16cm.ipynb](notebooks/02_max_rate_16cm.ipynb) | รอบที่ 2: หาอัตราการวัดสูงสุด เวลาภายในโมดูล และสาเหตุที่ค่ากระโดด |
 
 ## อุปกรณ์
 
