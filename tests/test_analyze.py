@@ -44,7 +44,7 @@ def test_summary_and_recommendation():
     # ช่วง 5 ms: ghost echo 10 ครั้ง (ระยะสั้น) และ timeout 5 ครั้ง
     bad = [echo_for(DIST)] * 85 + [echo_for(40)] * 10 + [0] * 5
     df = add_distance(pd.concat([make_run(30, good), make_run(10, good), make_run(5, bad)], ignore_index=True))
-    s = summarize(df).set_index("interval_ms")
+    s = summarize(df).set_index("param_ms")
 
     assert s.loc[30, "outlier_rate"] == 0
     assert s.loc[30, "achieved_hz"] == pytest.approx(1e6 / 30_000)
@@ -53,7 +53,9 @@ def test_summary_and_recommendation():
     assert s.loc[5, "short_outlier_rate"] == pytest.approx(10 / 95)
     assert s.loc[5, "bias_cm"] == pytest.approx(0, abs=0.02)
 
-    assert recommend(s.reset_index()) == 10
+    best = recommend(s.reset_index())
+    assert (best["mode"], best["param_ms"]) == ("fixed", 10)
+    assert best["valid_hz"] == pytest.approx(100)
 
 
 def test_achieved_rate_survives_micros_wraparound():
@@ -68,3 +70,28 @@ def test_achieved_rate_counts_timeout_stalls():
     s = summarize(add_distance(df)).iloc[0]
     assert s["achieved_hz"] == pytest.approx(1e6 * 9 / df["t_us"].iloc[-1])
     assert s["valid_hz"] == pytest.approx(s["achieved_hz"] * 0.5)
+
+
+def test_new_schema_groups_by_mode_and_timeout_and_pools_repeats():
+    def block(mode, param, timeout, repeat, blk, echoes):
+        d = make_run(param, echoes).rename(columns={"interval_ms": "param_ms"})
+        return d.assign(mode=mode, timeout_us=timeout, repeat=repeat, block=blk)
+
+    ok = [echo_for(DIST)] * 20
+    df = add_distance(pd.concat([
+        block("fixed", 5, 30000, 1, 1, [0, echo_for(DIST)] * 10),
+        block("gap", 4, 3000, 1, 2, ok),
+        block("fixed", 5, 30000, 2, 3, [0, echo_for(DIST)] * 10),
+        block("gap", 4, 3000, 2, 4, ok),
+    ], ignore_index=True))
+    s = summarize(df).set_index(["mode", "param_ms"])
+
+    assert len(s) == 2
+    assert s.loc[("gap", 4), "repeats"] == 2
+    assert s.loc[("gap", 4), "n"] == 40
+    assert s.loc[("fixed", 5), "timeout_rate"] == pytest.approx(0.5)
+    # dt ข้ามบล็อกต้องไม่ถูกนับ: แต่ละบล็อกเริ่ม t_us ใหม่ที่ 0
+    assert df.groupby("block")["dt_us"].apply(lambda x: x.isna().sum()).eq(1).all()
+
+    best = recommend(s.reset_index())
+    assert (best["mode"], best["param_ms"]) == ("gap", 4)
