@@ -1,3 +1,51 @@
 # hcsr04-rate-study
 
-Stage 3 ของโปรเจกต์ HC-SR04: หาอัตราการวัดสูงสุดที่ยังให้ค่าที่เชื่อถือได้
+Stage 3 ของโปรเจกต์ HC-SR04: หาว่าวัดระยะได้ถี่สุดเท่าไรก่อนที่ค่าจะเริ่มเพี้ยน และดูว่าความคลาดเคลื่อนเปลี่ยนไปอย่างไรเมื่อวัดถี่ขึ้น
+
+รายละเอียดการทดลองอยู่ใน [docs/plan.md](docs/plan.md)
+
+## โครงสร้าง
+
+```
+.
+├── docs/plan.md               แผนการทดลอง
+├── firmware/rate_sweep/       โค้ด ESP32 รับคำสั่งจาก Python แล้ววัดระยะ
+├── src/hcsr04_rate_study/
+│   ├── capture.py             เก็บข้อมูลจากบอร์ดลง data/raw/
+│   └── analyze.py             สรุปผลและสร้างกราฟ
+├── tests/                     ทดสอบส่วนวิเคราะห์ด้วยข้อมูลจำลอง
+├── data/raw/                  ข้อมูลดิบ (เก็บใน git)
+├── data/processed/            ตารางสรุป (สร้างใหม่ได้ ไม่เก็บใน git)
+└── reports/figures/           กราฟ (สร้างใหม่ได้ ไม่เก็บใน git)
+```
+
+## การต่อสาย
+
+ESP32 บนบอร์ดขยาย jumper ไฟที่ 3.3V
+
+| อุปกรณ์ | ขา |
+|---|---|
+| HC-SR04 Trig | D5 |
+| HC-SR04 Echo | D18 |
+| DHT22 Data | D4 |
+
+## เริ่มใช้งาน
+
+ต้องมี [uv](https://docs.astral.sh/uv/) ก่อน
+
+```bash
+uv sync                 # สร้าง .venv และติดตั้ง dependencies
+uv run pytest           # ทดสอบส่วนวิเคราะห์
+```
+
+ต้องติดตั้ง DHT sensor library (Adafruit) ใน Arduino IDE แล้วอัปโหลด `firmware/rate_sweep/rate_sweep.ino` จากนั้นปิด Serial Monitor ก่อนรันคำสั่งด้านล่าง
+
+```bash
+# เก็บข้อมูล ใส่ระยะจริงที่วัดด้วยตลับเมตร
+uv run hcsr04-capture --distance-cm 80
+
+# วิเคราะห์ ใส่ได้หลายไฟล์พร้อมกัน
+uv run hcsr04-analyze data/raw/*.csv
+```
+
+ตัวเลือกอื่นดูได้จาก `--help`
