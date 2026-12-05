@@ -1,4 +1,6 @@
-# hcsr04-rate-study
+# การศึกษาคุณลักษณะของเซนเซอร์อัลตราโซนิก HC-SR04 ที่อัตราการวัดต่าง ๆ
+
+HC-SR04 Sampling Rate Characterization
 
 Stage 3 ของโปรเจกต์ HC-SR04: หาว่าวัดระยะได้ถี่สุดเท่าไรก่อนที่ค่าจะเริ่มเพี้ยน และดูว่าความคลาดเคลื่อนเปลี่ยนไปอย่างไรเมื่อวัดถี่ขึ้น
 
@@ -10,7 +12,7 @@ Stage 3 ของโปรเจกต์ HC-SR04: หาว่าวัดร�
 .
 ├── docs/plan.md               แผนการทดลอง
 ├── firmware/rate_sweep/       โค้ด ESP32 รับคำสั่งจาก Python แล้ววัดระยะ
-├── src/hcsr04_rate_study/
+├── src/hcsr04_sampling_rate_characterization/
 │   ├── capture.py             เก็บข้อมูลจากบอร์ดลง data/raw/
 │   └── analyze.py             สรุปผลและสร้างกราฟ
 ├── tests/                     ทดสอบส่วนวิเคราะห์ด้วยข้อมูลจำลอง

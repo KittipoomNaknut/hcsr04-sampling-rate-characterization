@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from hcsr04_rate_study.analyze import add_distance, recommend, speed_of_sound, summarize
+from hcsr04_sampling_rate_characterization.analyze import add_distance, recommend, speed_of_sound, summarize
 
 TEMP, RH, DIST = 25.0, 50.0, 80.0
 C = 331.3 + 0.606 * TEMP + 0.0124 * RH

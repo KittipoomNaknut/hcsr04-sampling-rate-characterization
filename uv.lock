@@ -172,7 +172,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hcsr04-rate-study"
+name = "hcsr04-sampling-rate-characterization"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
