@@ -59,3 +59,12 @@ def test_summary_and_recommendation():
 def test_achieved_rate_survives_micros_wraparound():
     df = add_distance(make_run(20, [echo_for(DIST)] * 10, start_us=2**32 - 50_000))
     assert summarize(df).loc[0, "achieved_hz"] == pytest.approx(50)
+
+
+def test_achieved_rate_counts_timeout_stalls():
+    # 5 ms ที่โดน timeout สลับ: ช่วงห่างจริงสลับ 5 ms กับ 30 ms
+    df = make_run(5, [0, echo_for(DIST)] * 5)
+    df["t_us"] = [sum(5_000 if k % 2 else 30_000 for k in range(i)) for i in range(10)]
+    s = summarize(add_distance(df)).iloc[0]
+    assert s["achieved_hz"] == pytest.approx(1e6 * 9 / df["t_us"].iloc[-1])
+    assert s["valid_hz"] == pytest.approx(s["achieved_hz"] * 0.5)

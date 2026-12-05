@@ -43,7 +43,10 @@ def summarize(df: pd.DataFrame, outlier_cm: float = OUTLIER_CM) -> pd.DataFrame:
                 "distance_cm": distance,
                 "interval_ms": interval,
                 "n": len(g),
-                "achieved_hz": 1e6 / dt_us.median() if len(dt_us) else float("nan"),
+                # ใช้เวลารวมจริง ไม่ใช้ median ของช่วงห่าง เพราะถ้า timeout สลับกับค่าปกติ
+                # (5 ms, 30 ms, 5 ms, ...) median จะได้ 5 ms ซึ่งเร็วเกินจริง
+                "achieved_hz": 1e6 * len(dt_us) / dt_us.sum() if len(dt_us) else float("nan"),
+                "valid_hz": 1e6 * len(dt_us) / dt_us.sum() * (1 - g["timeout"].mean()) if len(dt_us) else float("nan"),
                 "timeout_rate": g["timeout"].mean(),
                 "outlier_rate": (dev.abs() > outlier_cm).mean(),
                 "short_outlier_rate": (dev < -outlier_cm).mean(),  # ghost echo จะสั้นกว่าระยะจริง
