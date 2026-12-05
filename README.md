@@ -56,7 +56,7 @@ uv run hcsr04-analyze data/raw/*.csv
 ```bash
 uv run hcsr04-capture --distance-cm 16.5 \
   --intervals 5,6,7,8,9,10 --gaps 0,1,2,3,4,5,6 \
-  --timeouts-us 3000,30000 --repeats 3 --shuffle
+  --timeouts-us 5000,30000 --repeats 3 --shuffle
 ```
 
 - `--intervals` โหมด fixed: เริ่ม ping ทุก x ms นับจากต้น ping ก่อนหน้า
