@@ -1,0 +1,27 @@
+[project]
+name = "hcsr04-rate-study"
+version = "0.1.0"
+description = "ศึกษาอัตราการวัดสูงสุดของ HC-SR04 และการกระจายของค่าคลาดเคลื่อน"
+readme = "README.md"
+authors = [
+    { name = "Kittipoom", email = "98997950+KittipoomNaknut@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+hcsr04-capture = "hcsr04_rate_study.capture:main"
+hcsr04-analyze = "hcsr04_rate_study.analyze:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

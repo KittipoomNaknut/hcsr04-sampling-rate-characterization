@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Test cache
+.pytest_cache/
+
+# ผลที่สร้างใหม่ได้จากสคริปต์ (ข้อมูลดิบใน data/raw ยังเก็บใน git)
+data/processed/
+reports/figures/*.png
