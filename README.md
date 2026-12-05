@@ -4,13 +4,17 @@ HC-SR04 Sampling Rate Characterization
 
 Stage 3 ของโปรเจกต์ HC-SR04: หาว่าวัดระยะได้ถี่สุดเท่าไรก่อนที่ค่าจะเริ่มเพี้ยน และดูว่าความคลาดเคลื่อนเปลี่ยนไปอย่างไรเมื่อวัดถี่ขึ้น
 
-รายละเอียดการทดลองอยู่ใน [docs/plan.md](docs/plan.md)
+**ผลโดยสรุป:** ที่ระยะ 16.5 cm วัดได้ 142.9 ครั้งต่อวินาที (ทุก 7 ms) เร็วกว่าที่ datasheet แนะนำ 8.6 เท่า อ่านรายงานได้ที่ [docs/report.md](docs/report.md)
+
+แผนการทดลองอยู่ใน [docs/plan.md](docs/plan.md)
 
 ## โครงสร้าง
 
 ```
 .
 ├── docs/plan.md               แผนการทดลอง
+├── docs/report.md             รายงานผล
+├── docs/figures/              กราฟที่ใช้ในรายงาน
 ├── notebooks/                 วิเคราะห์และเล่าผลการทดลองแต่ละชุด
 ├── firmware/rate_sweep/       โค้ด ESP32 รับคำสั่งจาก Python แล้ววัดระยะ
 ├── src/hcsr04_sampling_rate_characterization/
@@ -70,5 +74,6 @@ uv run hcsr04-capture --distance-cm 16.5 \
 | notebook | เนื้อหา |
 |---|---|
 | [01_baseline_16cm](notebooks/01_baseline_16cm.ipynb) | ชุดแรกที่ 16.5 cm: วัดได้ถึง 100 Hz, ค่าคลาดเคลื่อนเป็น 3 ค่าตายตัว, การสลับค่าขึ้นกับเวลา |
+| [02_overclock_16cm](notebooks/02_overclock_16cm.ipynb) | ดันถึงขีดสุด: 142.9 Hz ที่ 7 ms, เวลาภายในของโมดูล, ความละเอียด 3.3 mm, ทดสอบว่าการกระโดดของค่าขึ้นกับเวลา |
 
 เปิด notebook ด้วย `uv run jupyter lab`
