@@ -11,6 +11,7 @@ Stage 3 ของโปรเจกต์ HC-SR04: หาว่าวัดร�
 ```
 .
 ├── docs/plan.md               แผนการทดลอง
+├── notebooks/                 วิเคราะห์และเล่าผลการทดลองแต่ละชุด
 ├── firmware/rate_sweep/       โค้ด ESP32 รับคำสั่งจาก Python แล้ววัดระยะ
 ├── src/hcsr04_sampling_rate_characterization/
 │   ├── capture.py             เก็บข้อมูลจากบอร์ดลง data/raw/
@@ -51,3 +52,11 @@ uv run hcsr04-analyze data/raw/*.csv
 ```
 
 ตัวเลือกอื่นดูได้จาก `--help`
+
+## ผลการทดลอง
+
+| notebook | เนื้อหา |
+|---|---|
+| [01_baseline_16cm](notebooks/01_baseline_16cm.ipynb) | ชุดแรกที่ 16.5 cm: วัดได้ถึง 100 Hz, ค่าคลาดเคลื่อนเป็น 3 ค่าตายตัว, การสลับค่าขึ้นกับเวลา |
+
+เปิด notebook ด้วย `uv run jupyter lab`
