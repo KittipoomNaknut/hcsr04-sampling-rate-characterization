@@ -1,7 +1,7 @@
 [project]
-name = "hcsr04-rate-study"
+name = "hcsr04-sampling-rate-characterization"
 version = "0.1.0"
-description = "ศึกษาอัตราการวัดสูงสุดของ HC-SR04 และการกระจายของค่าคลาดเคลื่อน"
+description = "การศึกษาคุณลักษณะของเซนเซอร์อัลตราโซนิก HC-SR04 ที่อัตราการวัดต่าง ๆ"
 readme = "README.md"
 authors = [
     { name = "Kittipoom", email = "98997950+KittipoomNaknut@users.noreply.github.com" }
@@ -14,8 +14,8 @@ dependencies = [
 ]
 
 [project.scripts]
-hcsr04-capture = "hcsr04_rate_study.capture:main"
-hcsr04-analyze = "hcsr04_rate_study.analyze:main"
+hcsr04-capture = "hcsr04_sampling_rate_characterization.capture:main"
+hcsr04-analyze = "hcsr04_sampling_rate_characterization.analyze:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
@@ -23,5 +23,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "jupyter>=1.1.1",
     "pytest>=9.2.0",
 ]
