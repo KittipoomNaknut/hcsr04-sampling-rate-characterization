@@ -3,9 +3,6 @@
 import argparse
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")  # บันทึกเป็นไฟล์อย่างเดียว ไม่เปิดหน้าต่าง
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -106,6 +103,7 @@ def plot(df: pd.DataFrame, summary: pd.DataFrame, out_dir: Path) -> list[Path]:
 
 
 def main() -> None:
+    plt.switch_backend("agg")  # CLI บันทึกเป็นไฟล์อย่างเดียว ส่วน notebook ยังแสดงกราฟได้ตามปกติ
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path, help="ไฟล์ CSV จาก hcsr04-capture")
     parser.add_argument("--outlier-cm", type=float, default=OUTLIER_CM)
